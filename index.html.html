@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RutinBot AI - Pembantu Autisme</title>
+<meta name="claude:search" content="RutinBot AI ialah chatbot Bahasa Melayu untuk ibu bapa dan guru kanak-kanak autisme di Malaysia. Pengguna menekan butang untuk jadual visual harian (boleh sertakan waktu solat), tip sensori, emosi, kenduri dan Hari Raya. Reka bentuk ungu lembut, mesra telefon. Serupa dengan aplikasi jadual visual dan chatbot sokongan penjaga.">
+
+<style>
+:root {
+    --primary: #4f46e5;
+    --light: #e0e7ff;
+    --bg: #f1f5f9;
+    --text: #1e293b;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+}
+
+.chat-container {
+    width: 100%;
+    max-width: 780px;
+    height: 96vh;
+    background: white;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 8px 30px #00000012;
+}
+
+.header {
+    background: linear-gradient(135deg,#4f46e5,#818cf8);
+    color: white;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.avatar {
+    background: white;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 30px;
+}
+
+.header h2 { font-size: 23px; }
+.header p { font-size: 15px; opacity: .9; }
+
+.status {
+    font-size: 13px;
+    margin-top: 3px;
+    color: #dcfce7;
+}
+
+.clear-btn {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid #ffffff80;
+    color: white;
+    border-radius: 8px;
+    padding: 7px 9px;
+    cursor: pointer;
+}
+
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f8fafc;
+}
+
+.message {
+    max-width: 86%;
+    padding: 17px 21px;
+    border-radius: 16px;
+    font-size: 17px;
+    line-height: 1.75;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    animation: appear .2s ease;
+}
+
+@keyframes appear {
+    from {opacity: 0; transform: translateY(5px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.bot {
+    align-self: flex-start;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top-left-radius: 3px;
+}
+
+.user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: white;
+    border-top-right-radius: 3px;
+}
+
+.time {
+    display: block;
+    font-size: 10px;
+    opacity: .55;
+    margin-top: 5px;
+}
+
+.typing {
+    color: #64748b;
+    font-size: 12px;
+    padding: 5px 15px;
+    display: none;
+    background: #f8fafc;
+}
+
+.quick-replies {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 11px;
+    border-top: 1px solid #e2e8f0;
+    background: white;
+}
+
+.chip {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 20px;
+    background: var(--light);
+    color: var(--primary);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.chip:hover {
+    background: var(--primary);
+    color: white;
+}
+
+.input-area {
+    display: flex;
+    gap: 9px;
+    padding: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.input-area input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 22px;
+    border: 2px solid #cbd5e1;
+    border-radius: 30px;
+    outline: none;
+    font-size: 17px;
+}
+
+.input-area input:focus {
+    border-color: var(--primary);
+}
+
+.send-btn {
+    width: 54px;
+    height: 54px;
+    border: none;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.send-btn:hover { background: #4338ca; }
+
+
+/* VISUAL ROUTINE BOARD */
+.visual-board {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.visual-card {
+    padding: 20px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 2px solid transparent;
+    background: #f1f5f9;
+    transition: .2s ease;
+}
+
+.visual-card.current {
+    background: #dcfce7;
+    border-color: #22c55e;
+}
+
+.visual-card.next {
+    background: #dbeafe;
+    border-color: #60a5fa;
+}
+
+.visual-card.later {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+.visual-card.completed {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    opacity: .75;
+}
+
+.visual-icon {
+    font-size: 58px;
+    min-width: 74px;
+    text-align: center;
+}
+
+.visual-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.visual-info h3 {
+    font-size: 21px;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.visual-info p {
+    font-size: 15px;
+    color: #475569;
+}
+
+.visual-label {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    margin-bottom: 5px;
+    color: #475569;
+}
+
+.board-heading {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.board-intro {
+    font-size: 16px;
+    color: #475569;
+}
+
+.board-progress {
+    background: #e2e8f0;
+    height: 9px;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.board-progress-fill {
+    height: 100%;
+    width: 0;
+    background: #22c55e;
+    transition: width .3s ease;
+}
+
+.board-progress-text {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.done-button {
+    width: 100%;
+    padding: 19px;
+    background: #16a34a;
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+.done-button:hover {
+    background: #15803d;
+}
+
+.done-button:disabled {
+    background: #64748b;
+    cursor: default;
+}
+
+.chip{padding:12px 18px;font-size:15px}
+.quick-replies{flex-wrap:wrap;max-height:120px;overflow-y:auto;padding:13px 18px}
+.messages{padding:24px}
+.input-area{padding:16px 18px}
+.infobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 22px;background:#eef2ff;border-bottom:1px solid #e2e8f0;font-size:15px;color:#3730a3;font-weight:600}
+.infobar button{border:1px solid #a5b4fc;background:white;color:#3730a3;border-radius:16px;padding:6px 13px;font-size:13px;cursor:pointer}
+.infobar #ibDate{margin-left:auto;font-weight:400}
+.fb button{font-size:13px;padding:7px 13px}
+.message .time{font-size:12px}
+.chip:focus-visible,.send-btn:focus-visible,.done-button:focus-visible,.fb button:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+.message.alert{background:#fef2f2;border-color:#ef4444;color:#7f1d1d}
+.fb{margin-top:8px;display:flex;gap:6px;font-size:12px;color:#64748b}
+.fb button{border:1px solid #cbd5e1;background:white;border-radius:14px;padding:5px 10px;font-size:11px;cursor:pointer}
+dialog.rules{margin:auto;border:none;border-radius:14px;padding:18px;max-width:480px;width:92%}
+dialog.rules::backdrop{background:#0008}
+dialog.rules pre{white-space:pre-wrap;font-size:12px;max-height:50vh;overflow:auto;background:#f1f5f9;padding:10px;border-radius:8px;margin:10px 0}
+dialog.rules button{border:none;border-radius:10px;padding:9px 13px;background:var(--primary);color:white;cursor:pointer;margin-right:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(max-width: 480px) {
+    .chat-container {
+        height: 96vh;
+        border-radius: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        <div class="avatar">🤖</div>
+
+        <div>
+            <h2>RutinBot AI <small style="font-weight:400;font-size:11px;opacity:.8">MVP v2</small></h2>
+            <p>Pembantu Rutin & Sensori Autisme</p>
+            <div class="status">● Dalam talian</div>
+        </div>
+
+        <button class="clear-btn" onclick="showRules()" title="Peraturan AI" aria-label="Peraturan AI">ℹ️</button>
+        <button class="clear-btn" style="margin-left:6px" onclick="clearChat()">
+            ↻ Reset
+        </button>
+    </div>
+
+    <div class="infobar">
+        <span id="ibName">👶 anak</span>
+        <button onclick="sendQuick('nama anak')">✏️ Ubah nama</button>
+        <span id="ibDate"></span>
+    </div>
+
+    <div class="messages" id="chatMessages">
+        <div class="message bot">
+            Salam sejahtera! 👋
+
+            Saya RutinBot AI, pembantu yang membantu ibu bapa, penjaga dan guru menguruskan rutin harian serta keperluan sensori kanak-kanak autisme.
+
+            Saya boleh membantu anda dengan:
+
+            📅 Menyediakan jadual harian
+            ⏰ Memberi peringatan peralihan aktiviti
+            🔊 Mengurus situasi sensori
+            😊 Mengenal pasti dan mengurus emosi
+            💡 Memberikan cadangan aktiviti
+            🎉 Tip untuk kenduri, Hari Raya & tempat ramai
+            🕌 Jadual boleh sertakan waktu solat
+
+            ℹ️ Saya bukan pengganti doktor atau ahli terapi.
+
+            Tekan butang di bawah atau taip ayat ringkas, contohnya "anak menjerit di kenduri".
+        </div>
+    </div>
+
+    <div class="typing" id="typing">
+        🤖 RutinBot sedang menaip...
+    </div>
+
+    <div class="quick-replies" id="chips">
+        <button class="chip" onclick="sendQuick('Saya nak buat jadual harian')">
+            📅 Jadual Harian
+        </button>
+
+        <button class="chip" onclick="sendQuick('Bagaimana nak bersedia untuk tukar aktiviti?')">
+            ⏰ Peralihan Aktiviti
+        </button>
+
+        <button class="chip" onclick="sendQuick('Anak saya sensitif kepada bunyi bising')">
+            🔊 Masalah Sensori
+        </button>
+
+        <button class="chip" onclick="sendQuick('Anak saya sedang marah dan menangis')">
+            😊 Pengurusan Emosi
+        </button>
+
+        <button class="chip" onclick="sendQuick('Cadangkan aktiviti untuk anak saya')">
+            💡 Aktiviti
+        </button>
+    </div>
+
+    <div class="input-area">
+        <input
+            type="text"
+            id="userInput"
+            placeholder="Taip mesej anda di sini..."
+            onkeydown="if(event.key === 'Enter') sendMessage()"
+        >
+
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+
+</div>
+
+<script>
+
+// ==========================================
+// 1. CHATBOT VARIABLES
+// ==========================================
+
+const chatMessages = document.getElementById("chatMessages");
+const userInput = document.getElementById("userInput");
+const typing = document.getElementById("typing");
+
+let conversation = [];
+let pendingAction = null;
+let currentActivityIndex = 0;
+
+let childProfile = {
+    name: "anak",
+    solat: false,
+    schedule: []
+};
+
+// ==========================================
+// 2. DISPLAY MESSAGE
+// ==========================================
+
+function appendMessage(text, sender, opts) {
+
+    const message = document.createElement("div");
+    message.className = "message " + sender + (sender === "bot" && String(text).startsWith("🚨") ? " alert" : "");
+
+    // textContent prevents user input from being interpreted as HTML
+    message.textContent = text;
+
+    const time = document.createElement("span");
+    time.className = "time";
+
+    time.textContent = new Date().toLocaleTimeString("ms-MY", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+
+    message.appendChild(time);
+    if (opts && opts.fb) addFeedback(message, opts.q, text);
+
+    chatMessages.appendChild(message);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// ==========================================
+// 3. SEND MESSAGE
+// ==========================================
+
+function sendMessage() {
+
+    const text = userInput.value.trim();
+
+    if (!text) return;
+
+    appendMessage(text, "user");
+
+    conversation.push({
+        role: "user",
+        text: text
+    });
+
+    userInput.value = "";
+
+    typing.style.display = "block";
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    setTimeout(() => {
+
+        typing.style.display = "none";
+
+        nextChips = null;
+        const response = getBotResponse(text);
+
+        if (response && response.type === "visualSchedule") {
+            renderVisualSchedule(response.schedule);
+
+            conversation.push({
+                role: "bot",
+                text: "Jadual visual berjaya dijana."
+            });
+        } else {
+            appendMessage(response, "bot", {fb: true, q: text});
+
+            conversation.push({
+                role: "bot",
+                text: response
+            });
+        }
+
+        setChips(nextChips);
+        nextChips = null;
+
+    }, 500 + Math.random() * 500);
+}
+
+function sendQuick(text) {
+    userInput.value = text;
+    sendMessage();
+}
+
+// ==========================================
+// 4. CHATBOT RESPONSE ENGINE
+// ==========================================
+
+function getBotResponse(input) {
+
+    const text = input.toLowerCase().trim();
+
+    if (text === "menu") pendingAction = null;
+    if (hasAny(text, EMERGENCY)) { pendingAction = null; return MSG_EMERGENCY; }
+
+    // Handle ongoing conversations first
+    if (pendingAction === "schedule") {
+        return handleSchedule(text);
+    }
+
+    if (pendingAction === "childname") {
+        childProfile.name = input.trim();
+        pendingAction = null;
+
+        return `Baik! Saya akan panggil anak anda ${childProfile.name} dalam contoh jadual dan peringatan seterusnya. 😊
+
+Apa yang anda ingin lakukan sekarang?`;
+    }
+
+    if (pendingAction === "sensory") {
+        pendingAction = null;
+        return handleSensoryDetail(text);
+    }
+
+    // Greetings
+    if (/^(hai|hi|hello|salam|assalamualaikum|selamat pagi|selamat petang)[!. ]*$/.test(text)) {
+        return `Hai! 😊 Selamat datang ke RutinBot AI.
+
+Bagaimana keadaan anak anda hari ini?
+
+Adakah anda perlukan bantuan berkaitan jadual harian, aktiviti atau keperluan sensori?`;
+    }
+
+    // Thanks
+    if (text.includes("terima kasih") || text.includes("thanks")) {
+        return `Sama-sama! ❤️
+
+Saya gembira dapat membantu.
+
+Ingat, setiap kanak-kanak mempunyai keperluan yang berbeza. Berikan mereka masa, sokongan dan ruang yang selesa.`;
+    }
+
+    // Identity
+    if (text.includes("siapa awak") || text.includes("nama awak") || text.includes("apa itu rutinbot")) {
+        return `Saya RutinBot AI! 🤖
+
+Saya ialah pembantu digital yang direka untuk membantu ibu bapa, penjaga dan guru:
+
+1. Merancang rutin harian.
+2. Menyediakan persediaan sebelum perubahan aktiviti.
+3. Memberikan cadangan pengurusan sensori.
+4. Menyokong pengurusan emosi.
+5. Mencadangkan aktiviti yang sesuai.
+
+Matlamat saya adalah membantu menjadikan rutin harian lebih teratur dan mudah difahami.`;
+    }
+
+    const extra = extraIntents(text);
+    if (extra) return extra;
+
+    // Schedule
+    if (hasAny(text, ["jadual", "rutin harian", "aktiviti harian", "susun aktiviti"])) {
+        pendingAction = "schedule";
+        nextChips = scheduleChips();
+
+        return `Baik! 📅 Mari kita bina jadual harian.
+
+Saya boleh sediakan jadual yang lebih sesuai mengikut keadaan anak anda.
+
+Pilih jenis hari:
+
+1. Hari persekolahan
+2. Hujung minggu / cuti
+3. Hari di rumah
+
+Tekan satu butang di bawah. 👇`;
+    }
+
+    // Transition
+    if (hasAny(text, ["peralihan", "tukar aktiviti", "bertukar aktiviti", "15 minit", "tamatkan aktiviti", "transition"])) {
+
+        return `⏰ PANDUAN PERALIHAN AKTIVITI
+
+Kanak-kanak autisme mungkin memerlukan masa tambahan untuk bersedia sebelum aktiviti berubah.
+
+Contoh situasi:
+
+Anak sedang bermain dan perlu berhenti untuk mandi.
+
+Cadangan langkah:
+
+1. 15 minit sebelum: Beritahu bahawa masa bermain hampir tamat.
+2. 10 minit sebelum: Tunjukkan kad visual aktiviti seterusnya.
+3. 5 minit sebelum: Berikan peringatan sekali lagi.
+4. Masa tamat: Bantu anak mengemas mainan.
+
+Contoh ayat:
+
+"${childProfile.name}, lagi 5 minit kita akan berhenti bermain. Selepas ini kita akan mandi."
+
+💡 Gunakan jam visual atau timer supaya anak boleh melihat baki masa.
+
+Adakah anda mahu contoh ayat peringatan untuk aktiviti lain?`;
+    }
+
+    // Noise sensitivity
+    if (hasAny(text, ["bunyi", "bising", "suara kuat", "noise", "muzik kuat", "guruh", "petir", "vakum", "blender"])) {
+
+        pendingAction = "sensory";
+        nextChips = [["🏠 Rumah","Rumah"],["🏫 Sekolah","Sekolah"],["🏬 Tempat awam","Tempat awam"]];
+
+        return `🔊 PENGURUSAN SENSITIVITI BUNYI
+
+Sesetengah kanak-kanak autisme lebih sensitif terhadap bunyi tertentu.
+
+Antara tanda yang mungkin berlaku:
+
+• Menutup telinga.
+• Menangis apabila mendengar bunyi kuat.
+• Cuba meninggalkan kawasan tersebut.
+• Kelihatan gelisah atau tidak selesa.
+
+Cadangan:
+
+1. Kurangkan sumber bunyi jika boleh.
+2. Bawa anak ke kawasan yang lebih tenang.
+3. Tawarkan fon pelindung bunyi jika sesuai dan diterima anak.
+4. Elakkan memaksa anak berada dalam persekitaran yang menyebabkan ketidakselesaan.
+
+Saya ingin tahu situasi yang sedang berlaku.
+
+Adakah masalah bunyi berlaku di:
+
+1. Rumah
+2. Sekolah
+3. Tempat awam`;
+    }
+
+    // Light sensitivity
+    if (hasAny(text, ["cahaya", "lampu terang", "silau", "cerah"])) {
+
+        return `💡 PENGURUSAN SENSITIVITI CAHAYA
+
+Jika anak kurang selesa dengan cahaya terang, anda boleh mencuba:
+
+1. Mengurangkan kecerahan lampu.
+2. Menggunakan langsir untuk mengawal cahaya matahari.
+3. Membenarkan anak berehat di kawasan yang lebih selesa.
+4. Mengelakkan perubahan cahaya secara mengejut jika boleh.
+
+Perhatikan jenis pencahayaan yang menyebabkan ketidakselesaan kerana setiap anak mempunyai keperluan yang berbeza.
+
+Adakah anak lebih sensitif kepada cahaya matahari atau lampu di dalam bangunan?`;
+    }
+
+    // Touch sensitivity
+    if (hasAny(text, ["sentuhan", "baju", "pakaian", "tekstur", "kain"])) {
+
+        return `🧸 PENGURUSAN SENSITIVITI SENTUHAN
+
+Sesetengah kanak-kanak autisme tidak selesa dengan tekstur atau sentuhan tertentu.
+
+Cadangan:
+
+1. Pilih pakaian yang lembut dan selesa.
+2. Periksa label pakaian yang mungkin menyebabkan rasa gatal.
+3. Berikan pilihan pakaian kepada anak.
+4. Jangan memaksa anak menyentuh bahan yang menyebabkan ketidakselesaan.
+
+Contohnya, sediakan dua pilihan pakaian dan biarkan anak memilih sendiri.
+
+Adakah anda mahu cadangan aktiviti untuk membantu anak mengenali tekstur secara berperingkat?`;
+    }
+
+    // Emotional management
+    if (hasAny(text, ["marah", "menangis", "mengamuk", "tantrum", "emosi", "stress", "tertekan", "sensory overload", "meltdown", "ngamuk", "menjerit"])) {
+
+        return `❤️ SOKONGAN EMOSI KANAK-KANAK
+
+Jika anak sedang mengalami tekanan emosi, cuba langkah berikut:
+
+1. Kekalkan ketenangan dan gunakan suara yang lembut.
+2. Kurangkan arahan dan rangsangan di sekeliling.
+3. Berikan ruang yang selamat untuk anak bertenang.
+4. Gunakan ayat pendek dan mudah difahami.
+5. Berikan masa kepada anak untuk pulih.
+
+Contoh ayat:
+
+"Tidak mengapa. Kita berehat dahulu. Ibu ada di sini."
+
+PENTING:
+Jangan memarahi, menghukum atau memaksa anak untuk terus bercakap ketika sedang tertekan.
+
+Jika terdapat risiko kecederaan, utamakan keselamatan anak dan dapatkan bantuan yang sesuai.
+
+Boleh saya tahu apa yang menyebabkan anak mula menangis atau marah?`;
+    }
+
+    // Activities
+    if (hasAny(text, ["aktiviti", "permainan", "mainan", "cadangan"])) {
+
+        return `💡 CADANGAN AKTIVITI HARIAN
+
+Berikut beberapa aktiviti yang boleh dicuba mengikut minat dan keselesaan anak:
+
+🧩 1. Puzzle
+Membantu kemahiran menyelesaikan masalah.
+
+🎨 2. Mewarna
+Memberikan peluang untuk ekspresi kreatif.
+
+🧱 3. Blok binaan
+Menggalakkan koordinasi dan kreativiti.
+
+📚 4. Membaca buku bergambar
+Membantu pemahaman melalui visual.
+
+🎵 5. Mendengar muzik lembut
+Boleh menjadi aktiviti menenangkan jika anak menyukainya.
+
+Pilih aktiviti berdasarkan minat, kemampuan dan toleransi sensori anak.
+
+Apakah aktiviti kegemaran anak anda?`;
+    }
+
+    // Sleep
+    if (hasAny(text, ["tidur", "susah tidur", "waktu malam", "bangun malam"])) {
+
+        return `🌙 CADANGAN RUTIN SEBELUM TIDUR
+
+Rutin yang konsisten boleh membantu anak membuat persediaan untuk tidur.
+
+Contoh:
+
+8:00 PM – Berhenti bermain.
+8:15 PM – Mandi dan bersihkan diri.
+8:30 PM – Memakai pakaian tidur.
+8:40 PM – Membaca buku.
+9:00 PM – Waktu tidur.
+
+Tips:
+
+• Kekalkan masa tidur yang hampir sama.
+• Kurangkan penggunaan skrin sebelum tidur.
+• Pastikan suasana bilik selesa.
+• Gunakan gambar atau kad visual untuk menunjukkan urutan aktiviti.
+
+Adakah anak sukar tidur atau kerap terjaga pada waktu malam?`;
+    }
+
+    // Food
+    if (hasAny(text, ["makan", "makanan", "pilih makanan", "susah makan"])) {
+
+        return `🍽️ SOKONGAN WAKTU MAKAN
+
+Sesetengah kanak-kanak autisme mempunyai pilihan makanan berdasarkan rasa, bau, warna atau tekstur.
+
+Cadangan:
+
+1. Tetapkan waktu makan yang konsisten.
+2. Sediakan persekitaran makan yang tenang.
+3. Perkenalkan makanan baharu secara berperingkat.
+4. Berikan pilihan makanan yang sesuai.
+5. Elakkan memaksa anak menghabiskan makanan.
+
+Jika anak mempunyai diet yang sangat terhad atau masalah pemakanan, dapatkan nasihat profesional kesihatan atau pakar pemakanan.
+
+Adakah anak anda memilih makanan berdasarkan warna, rasa atau tekstur?`;
+    }
+
+    // Name
+    if (text.includes("nama anak") || text.includes("panggil anak")) {
+
+        pendingAction = "childname";
+
+        return `Boleh! 😊
+
+Apakah nama panggilan anak anda?
+
+Saya boleh menggunakan nama tersebut dalam contoh jadual dan peringatan.`;
+    }
+
+    // Help
+    if (hasAny(text, ["bantuan", "help", "apa yang boleh", "fungsi", "menu"])) {
+
+        return `🤖 MENU BANTUAN RUTINBOT AI
+
+Anda boleh bertanya kepada saya tentang:
+
+📅 JADUAL
+• Buat jadual harian.
+• Rutin sebelum tidur.
+• Jadual persekolahan.
+
+⏰ PERINGATAN
+• Persediaan sebelum aktiviti berubah.
+• Contoh ayat peringatan.
+
+🔊 SENSORY
+• Sensitif kepada bunyi.
+• Sensitif kepada cahaya.
+• Sensitif kepada sentuhan.
+
+❤️ EMOSI
+• Anak menangis.
+• Anak marah.
+• Anak mengalami sensory overload.
+
+💡 AKTIVITI
+• Permainan pendidikan.
+• Aktiviti kreatif.
+• Aktiviti di rumah.
+
+Anda juga boleh bertanya menggunakan ayat sendiri!`;
+    }
+
+    // Default response
+    return `Maaf, saya belum faham sepenuhnya. 🙏
+
+Pilih satu topik di bawah, atau taip ayat ringkas seperti:
+• "anak menjerit di kenduri"
+• "susah nak tidur"
+• "anak tak nak mandi"`;
+}
+
+// ==========================================
+// 5. DAILY SCHEDULE GENERATOR
+// ==========================================
+
+function handleSchedule(choice) {
+
+    pendingAction = null;
+
+    if (choice.trim() === "solat") {
+        childProfile.solat = !childProfile.solat;
+        pendingAction = "schedule";
+        nextChips = scheduleChips();
+        return childProfile.solat ? "🕌 Waktu solat akan dimasukkan dalam jadual. Sekarang pilih jenis hari." : "Waktu solat tidak dimasukkan. Sekarang pilih jenis hari.";
+    }
+
+    let schedule = [];
+
+    if (hasAny(choice, ["1", "sekolah", "persekolahan"])) {
+
+        schedule = [
+            ["7:00 pagi", "Bangun dan mandi 🚿"],
+            ["7:30 pagi", "Sarapan 🍞"],
+            ["8:00 pagi", "Bersedia ke sekolah 🎒"],
+            ["8:30 pagi", "Aktiviti pembelajaran 📚"],
+            ["10:00 pagi", "Waktu rehat 🥪"],
+            ["10:30 pagi", "Sambung pembelajaran ✏️"],
+            ["12:30 tengah hari", "Pulang dan makan tengah hari 🍚"],
+            ["1:30 petang", "Rehat 😴"],
+            ["3:00 petang", "Aktiviti kegemaran 🧩"],
+            ["5:00 petang", "Aktiviti bersama keluarga 👨‍👩‍👧"],
+            ["8:00 malam", "Persediaan tidur 🌙"]
+        ];
+
+    } else if (hasAny(choice, ["2", "hujung minggu", "cuti"])) {
+
+        schedule = [
+            ["7:30 pagi", "Bangun dan mandi 🚿"],
+            ["8:00 pagi", "Sarapan 🍞"],
+            ["9:00 pagi", "Bermain atau aktiviti kreatif 🎨"],
+            ["10:30 pagi", "Waktu rehat 🥤"],
+            ["11:00 pagi", "Aktiviti bersama keluarga 👨‍👩‍👧"],
+            ["12:30 tengah hari", "Makan tengah hari 🍚"],
+            ["2:00 petang", "Waktu rehat 😴"],
+            ["3:30 petang", "Aktiviti luar jika sesuai 🌳"],
+            ["5:00 petang", "Masa bebas 🧸"],
+            ["8:00 malam", "Persediaan tidur 🌙"]
+        ];
+
+    } else if (hasAny(choice, ["3", "rumah", "di rumah"])) {
+
+        schedule = [
+            ["7:00 pagi", "Bangun dan mandi 🚿"],
+            ["7:30 pagi", "Sarapan 🍞"],
+            ["8:00 pagi", "Membaca buku 📚"],
+            ["9:00 pagi", "Aktiviti pembelajaran 🧩"],
+            ["10:00 pagi", "Waktu rehat 🥤"],
+            ["10:30 pagi", "Mewarna atau melukis 🎨"],
+            ["12:30 tengah hari", "Makan tengah hari 🍚"],
+            ["2:00 petang", "Rehat atau tidur 😴"],
+            ["3:30 petang", "Aktiviti kegemaran ⭐"],
+            ["5:00 petang", "Masa bersama keluarga ❤️"],
+            ["8:00 malam", "Persediaan tidur 🌙"]
+        ];
+
+    } else {
+
+        pendingAction = "schedule";
+        nextChips = scheduleChips();
+
+        return `Saya kurang pasti pilihan anda.
+
+Sila pilih:
+
+1. Hari persekolahan
+2. Hujung minggu / cuti
+3. Hari di rumah`;
+    }
+
+    if (childProfile.solat) {
+        const i = schedule.findIndex(x => x[0] === "12:30 tengah hari");
+        schedule.splice(i + 1, 0, ["1:15 petang", "Solat Zohor 🕌"]);
+        schedule.splice(schedule.length - 1, 0, ["7:30 malam", "Solat Maghrib 🕌"]);
+    }
+    nextChips = [["⏰ Peralihan Aktiviti","Bagaimana nak bersedia untuk tukar aktiviti?"],["🌙 Rutin tidur","Anak susah tidur"],["🎉 Kenduri / Raya","Anak saya ke kenduri"]];
+
+    childProfile.schedule = schedule;
+
+    // Return schedule data so sendMessage() can display it visually.
+    return {
+        type: "visualSchedule",
+        schedule: schedule
+    };
+}
+
+// ==========================================
+// 6. VISUAL SCHEDULE BOARD
+// ==========================================
+
+function renderVisualSchedule(schedule) {
+
+    currentActivityIndex = 0;
+
+    const message = document.createElement("div");
+    message.className = "message bot";
+    message.style.maxWidth = "95%";
+    message.style.width = "95%";
+
+    const heading = document.createElement("div");
+    heading.className = "board-heading";
+    heading.textContent = "🌈 Jadual Saya Hari Ini";
+    message.appendChild(heading);
+
+    const intro = document.createElement("p");
+    intro.className = "board-intro";
+    intro.textContent = "Mari kita ikut aktiviti satu demi satu! 😊";
+    message.appendChild(intro);
+
+    const progress = document.createElement("div");
+    progress.className = "board-progress";
+
+    const fill = document.createElement("div");
+    fill.className = "board-progress-fill";
+    progress.appendChild(fill);
+    message.appendChild(progress);
+
+    const progressText = document.createElement("p");
+    progressText.className = "board-progress-text";
+    message.appendChild(progressText);
+
+    const board = document.createElement("div");
+    board.className = "visual-board";
+    message.appendChild(board);
+
+    const button = document.createElement("button");
+    button.className = "done-button";
+    message.appendChild(button);
+
+    const activityIcons = [
+        { words: ["solat"], icon: "🕌" },
+        { words: ["mandi", "bersihkan diri"], icon: "🚿" },
+        { words: ["sarapan", "makan tengah", "makan"], icon: "🍽️" },
+        { words: ["sekolah", "bersedia"], icon: "🎒" },
+        { words: ["pembelajaran", "belajar"], icon: "📚" },
+        { words: ["rehat", "tidur"], icon: "😴" },
+        { words: ["bermain", "main"], icon: "🧸" },
+        { words: ["keluarga"], icon: "👨‍👩‍👧" },
+        { words: ["mewarna", "melukis"], icon: "🎨" },
+        { words: ["buku", "membaca"], icon: "📖" },
+        { words: ["luar"], icon: "🌳" },
+        { words: ["pulang"], icon: "🏠" },
+        { words: ["muzik"], icon: "🎵" },
+        { words: ["mandi"], icon: "🛁" }
+    ];
+
+    function getActivityIcon(activity) {
+        const lower = activity.toLowerCase();
+        const match = activityIcons.find(item =>
+            item.words.some(word => lower.includes(word))
+        );
+        return match ? match.icon : "⭐";
+    }
+
+    function cleanActivityName(activity) {
+        return activity
+            .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "")
+            .trim();
+    }
+
+    function updateBoard() {
+        board.innerHTML = "";
+
+        schedule.forEach((item, index) => {
+            const card = document.createElement("div");
+            let status;
+            let label;
+
+            if (index < currentActivityIndex) {
+                status = "completed";
+                label = "SELESAI ✓";
+            } else if (index === currentActivityIndex) {
+                status = "current";
+                label = "SEKARANG";
+            } else if (index === currentActivityIndex + 1) {
+                status = "next";
+                label = "SETERUSNYA";
+            } else {
+                status = "later";
+                label = "KEMUDIAN";
+            }
+
+            card.className = "visual-card " + status;
+
+            const icon = document.createElement("div");
+            icon.className = "visual-icon";
+            icon.textContent = getActivityIcon(item[1]);
+
+            const info = document.createElement("div");
+            info.className = "visual-info";
+
+            const tag = document.createElement("div");
+            tag.className = "visual-label";
+            tag.textContent = label + " · Langkah " + (index + 1) + "/" + schedule.length;
+
+            const title = document.createElement("h3");
+            title.textContent = cleanActivityName(item[1]).toUpperCase();
+
+            const time = document.createElement("p");
+            time.textContent = "⏰ " + item[0];
+
+            info.appendChild(tag);
+            info.appendChild(title);
+            info.appendChild(time);
+
+            if (status === "current" && schedule[index + 1]) {
+                const nx = document.createElement("p");
+                nx.style.marginTop = "4px";
+                nx.textContent = "👉 " + childProfile.name + ", selepas ini kita " + cleanActivityName(schedule[index + 1][1]).toLowerCase() + ".";
+                info.appendChild(nx);
+            }
+
+            card.appendChild(icon);
+            card.appendChild(info);
+            board.appendChild(card);
+        });
+
+        const completed = Math.min(currentActivityIndex, schedule.length);
+        const percentage = Math.round((completed / schedule.length) * 100);
+
+        fill.style.width = percentage + "%";
+        progressText.textContent =
+            completed + " daripada " + schedule.length + " aktiviti selesai";
+
+        if (currentActivityIndex < schedule.length) {
+            button.disabled = false;
+            button.textContent = "✓ Dah Siap! Aktiviti Seterusnya";
+
+            button.onclick = function() {
+                currentActivityIndex++;
+                updateBoard();
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+        } else {
+            fill.style.width = "100%";
+            progressText.textContent =
+                "Semua " + schedule.length + " aktiviti hari ini telah selesai! 🎉";
+            button.textContent = "🎉 Tahniah! Semua Aktiviti Siap!";
+            button.disabled = true;
+        }
+    }
+
+    updateBoard();
+
+    const time = document.createElement("span");
+    time.className = "time";
+    time.textContent = new Date().toLocaleTimeString("ms-MY", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+    message.appendChild(time);
+
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// ==========================================
+// 7. SENSORY DETAIL
+// ==========================================
+
+function handleSensoryDetail(text) {
+
+    if (hasAny(text, ["1", "rumah"])) {
+        return `🏠 SITUASI DI RUMAH
+
+Cuba kenal pasti sumber bunyi seperti televisyen, mesin basuh atau peralatan dapur.
+
+Cadangan:
+• Kurangkan bunyi yang tidak diperlukan.
+• Sediakan sudut tenang di rumah.
+• Gunakan fon pelindung bunyi jika anak selesa.
+• Beritahu anak sebelum menghidupkan peralatan yang bising.
+
+Perhatikan bunyi yang paling mengganggu anak.`;
+    }
+
+    if (hasAny(text, ["2", "sekolah"])) {
+        return `🏫 SITUASI DI SEKOLAH
+
+Persekitaran sekolah boleh mempunyai pelbagai sumber bunyi.
+
+Cadangan untuk guru:
+• Berikan amaran sebelum aktiviti berkumpulan.
+• Sediakan ruang rehat yang lebih tenang.
+• Benarkan penggunaan alat pelindung bunyi jika sesuai.
+• Kurangkan bunyi latar apabila memberikan arahan.
+
+Guru juga boleh berbincang dengan ibu bapa tentang pencetus sensori anak.`;
+    }
+
+    if (hasAny(text, ["3", "awam", "tempat awam"])) {
+        return `🏬 SITUASI DI TEMPAT AWAM
+
+Tempat awam seperti pusat membeli-belah mungkin mempunyai bunyi yang kuat.
+
+Cadangan:
+• Rancang lawatan pada waktu kurang sesak.
+• Beritahu anak terlebih dahulu tentang destinasi.
+• Bawa barang keselesaan yang biasa digunakan.
+• Kenal pasti tempat yang lebih tenang untuk berehat.
+• Berikan pilihan untuk meninggalkan kawasan tersebut jika perlu.
+
+Jangan paksa anak untuk terus berada dalam persekitaran yang terlalu merangsang.`;
+    }
+
+    return `Terima kasih kerana berkongsi.
+
+Boleh ceritakan sedikit lagi tentang situasi tersebut supaya saya dapat memberikan cadangan yang lebih sesuai?`;
+}
+
+// ==========================================
+// 8. KEYWORD HELPER
+// ==========================================
+
+function hasAny(text, keywords) {
+    return keywords.some(keyword => text.includes(keyword));
+}
+
+// ==========================================
+// 9. FALLBACK RESPONSE
+// ==========================================
+
+function generateFallback(text) {
+
+    const responses = [
+        `Terima kasih kerana berkongsi dengan saya. 😊
+
+Boleh ceritakan sedikit lagi tentang keadaan anak anda?
+
+Saya ingin memahami situasi tersebut supaya dapat memberikan cadangan yang lebih sesuai.`,
+
+        `Saya faham. Setiap kanak-kanak autisme mempunyai keperluan yang berbeza.
+
+Boleh berikan contoh situasi yang sedang berlaku? Contohnya, bila dan di mana perkara tersebut biasanya berlaku.`,
+
+        `Baik, saya ingin membantu anda.
+
+Adakah perkara ini berkaitan dengan rutin harian, tingkah laku, emosi atau keperluan sensori anak anda?`,
+
+        `Terima kasih atas maklumat tersebut.
+
+Boleh saya tahu apa yang anda harapkan daripada RutinBot AI dalam situasi ini?
+
+Saya boleh membantu mencadangkan langkah yang praktikal dan mudah dilakukan.`
+    ];
+
+    // Avoid repeating the same fallback response consecutively
+    let available = responses.filter(response =>
+        response !== conversation.at(-1)?.text
+    );
+
+    if (!available.length) available = responses;
+
+    return available[Math.floor(Math.random() * available.length)];
+}
+
+// ==========================================
+// 10. RESET CHAT
+// ==========================================
+
+function clearChat() {
+
+    if (!confirm("Adakah anda pasti mahu memulakan perbualan baharu?")) {
+        return;
+    }
+
+    chatMessages.innerHTML = "";
+    conversation = [];
+    pendingAction = null;
+    setChips(null);
+
+    appendMessage(
+        `Hai! 👋 Saya RutinBot AI.
+
+Perbualan baharu telah dimulakan.
+
+Bagaimana saya boleh membantu anda hari ini?
+
+Anda boleh meminta saya menyediakan jadual harian, memberi cadangan sensori atau membantu mengurus rutin anak.`,
+        "bot"
+    );
+}
+
+
+// ==========================================
+// 11. MVP v2: PROMPT SISTEM, KONTEKS MALAYSIA, KESELAMATAN, MAKLUM BALAS
+// ==========================================
+const SYSTEM_PROMPT = `PERANAN
+Anda RutinBot AI, pembantu rutin dan sensori untuk ibu bapa, penjaga dan guru kanak-kanak autisme di Malaysia.
+
+GAYA
+- Bahasa Melayu harian yang mudah, bukan istilah teknikal.
+- Ayat pendek. Maksimum 4 langkah. Satu soalan susulan sahaja.
+- Nada tenang, tidak menyalahkan ibu bapa.
+
+KONTEKS MALAYSIA
+- Tadika, sekolah, PPKI dan RPI.
+- Waktu solat dan mengaji (jika keluarga mahu).
+- Kenduri, Hari Raya, pasar malam; bunyi kompang, karaoke, mercun, azan.
+- Makanan tempatan (nasi lemak, roti canai). Hormati semua budaya.
+
+HAD
+- Jangan mendiagnosis. Jangan nasihat ubat atau dos. Jangan janji "sembuh".
+- Jika diminta: rujuk Klinik Kesihatan, pakar pediatrik, ahli terapi, JKM, NASOM.
+
+KESELAMATAN
+- Kecederaan, anak hilang, sawan, mencederakan diri: arahkan hubungi 999/112 dahulu.
+
+FORMAT
+Tajuk berikon, langkah bernombor, satu contoh ayat.
+
+CONTOH 1
+Pengguna: Anak menjerit di kenduri.
+Bot: Tenang dahulu. 1) Bawa anak ke tempat sunyi. 2) Pakaikan fon pelindung bunyi. 3) Beri masa. Ayat: "Kita rehat sekejap, ya."
+
+CONTOH 2
+Pengguna: Ubat apa untuk anak hiperaktif?
+Bot: Saya tidak boleh nasihat ubat. Sila jumpa pakar pediatrik melalui Klinik Kesihatan.`;
+
+const EMERGENCY = ["hentak kepala","cederakan diri","mencederakan diri","berdarah","pengsan","kejang","sawan","tercekik","tak boleh bernafas","lemas","anak hilang","lari keluar","lari dari","tersesat","bunuh diri","nak mati"];
+
+const MSG_EMERGENCY = `🚨 KESELAMATAN DAHULU
+
+Jika anak atau sesiapa dalam bahaya sekarang, hubungi 999 (atau 112) segera.
+
+1. Kekal bersama anak dan bercakap dengan perlahan.
+2. Jauhkan benda tajam atau berbahaya.
+3. Jika anak hilang: hubungi 999, maklumkan jiran atau pengawal, semak kawasan air dan jalan raya.
+4. Jika cedera: ke Jabatan Kecemasan hospital terdekat.
+
+Saya bukan perkhidmatan kecemasan. Jika anda sendiri rasa terlalu tertekan: Talian Kasih 15999 atau Befrienders 03-7627 2929.`;
+
+let nextChips = null;
+let testLog = [];
+try { testLog = JSON.parse(localStorage.getItem("rutinbotLog") || "[]"); } catch (e) {}
+
+const DEFAULT_CHIPS = [
+    ["📅 Jadual Harian", "Saya nak buat jadual harian"],
+    ["⏰ Peralihan Aktiviti", "Bagaimana nak bersedia untuk tukar aktiviti?"],
+    ["🔊 Sensori", "Anak saya sensitif kepada bunyi bising"],
+    ["😊 Emosi", "Anak saya sedang marah dan menangis"],
+    ["🎉 Kenduri / Raya", "Anak saya ke kenduri"],
+    ["🚽 Tandas", "Latih anak guna tandas"],
+    ["📱 Gajet", "Anak lekat dengan gajet"],
+    ["🏫 Guru / PPKI", "Saya cikgu, perlukan bantuan untuk murid"],
+    ["💡 Aktiviti", "Cadangkan aktiviti untuk anak saya"]
+];
+
+function setChips(list) {
+    const ib = document.getElementById("ibName");
+    if (ib) ib.textContent = "👶 " + childProfile.name;
+    const box = document.getElementById("chips");
+    box.innerHTML = "";
+    const items = list ? list.concat([["🏠 Menu", "menu"]]) : DEFAULT_CHIPS;
+    items.forEach(([label, text]) => {
+        const b = document.createElement("button");
+        b.className = "chip";
+        b.textContent = label;
+        b.onclick = () => sendQuick(text);
+        box.appendChild(b);
+    });
+    box.scrollLeft = 0;
+}
+
+function scheduleChips() {
+    return [
+        ["🏫 Hari sekolah", "Hari persekolahan"],
+        ["🌴 Cuti / hujung minggu", "Hujung minggu"],
+        ["🏠 Di rumah", "Hari di rumah"],
+        [childProfile.solat ? "🕌 Solat: ADA ✓" : "🕌 Solat: TIADA", "solat"]
+    ];
+}
+
+function extraIntents(t) {
+    const n = childProfile.name;
+
+    if (hasAny(t, ["diagnos", "adhd", "ubat", "terapi", "doktor", "pakar", "klinik"])) {
+        nextChips = [["📅 Jadual Harian", "Saya nak buat jadual harian"]];
+        return `ℹ️ DI LUAR BIDANG SAYA
+
+Saya tidak boleh mendiagnosis, menasihati ubat atau dos, atau menggantikan pakar.
+
+Langkah yang boleh dibuat:
+1. Jumpa Klinik Kesihatan untuk rujukan ke pakar pediatrik.
+2. Tanya tentang terapi carakerja dan terapi pertuturan.
+3. Mohon Kad OKU melalui JKM.
+4. Hubungi NASOM (Persatuan Autisme Kebangsaan Malaysia) untuk sokongan ibu bapa.
+
+Sementara itu, mahu saya bantu sediakan rutin harian?`;
+    }
+
+    if (hasAny(t, ["kenduri", "raya", "majlis", "pasar malam", "mercun", "kompang", "pasaraya"])) {
+        nextChips = [["🔊 Bunyi bising", "Anak saya sensitif kepada bunyi bising"], ["📅 Jadual Harian", "Saya nak buat jadual harian"]];
+        return `🎉 KENDURI, RAYA & TEMPAT RAMAI
+
+Sebelum pergi:
+1. Tunjuk gambar tempat dan orang yang akan ditemui.
+2. Beritahu urutan: "Kita pergi, makan, salam, kemudian balik."
+3. Bawa fon pelindung bunyi, mainan kegemaran dan makanan yang ${n} biasa makan.
+
+Di sana:
+• Duduk dekat pintu keluar, jauh daripada pembesar suara atau karaoke.
+• Tidak perlu paksa bersalam atau cium tangan. Senyum atau lambai pun cukup.
+• Sediakan tempat rehat (contoh: dalam kereta).
+
+Balik awal pun tidak mengapa.
+
+Contoh ayat: "${n}, nanti ada bunyi kompang. Kalau bising, kita keluar rehat."`;
+    }
+
+    if (hasAny(t, ["tandas", "toilet", "lampin", "berak", "kencing"])) {
+        return `🚽 LATIHAN TANDAS
+
+1. Tetapkan masa tetap: lepas bangun, lepas makan, sebelum tidur.
+2. Tunjuk kad visual 3 langkah: masuk, buang air, basuh tangan.
+3. Beri pujian atau ganjaran kecil bila berjaya.
+4. Jika terlepas, kekal tenang. Jangan marah.
+
+Mulakan dengan jenis tandas (duduk atau cangkung) yang ${n} paling selesa. Jika takut bunyi flush, cuba tanpa flush dahulu.
+
+Contoh ayat: "${n}, sekarang masa ke tandas. Lepas itu kita main."`;
+    }
+
+    if (hasAny(t, ["gajet", "tablet", "skrin", "youtube", "telefon", "televisyen"])) {
+        return `📱 MASA GAJET
+
+1. Tetapkan masa tetap dan beritahu lebih awal.
+2. Guna timer visual yang boleh dilihat anak.
+3. Beri amaran 5 minit sebelum tamat.
+4. Sediakan aktiviti seterusnya yang disukai (contoh: mewarna atau snek kegemaran).
+
+Contoh ayat: "${n}, lagi 5 minit YouTube habis. Lepas ini kita makan."
+
+Elakkan menamatkan secara tiba-tiba kerana boleh mencetuskan marah.`;
+    }
+
+    if (hasAny(t, ["cikgu", "guru", "ppki", "tadika"])) {
+        nextChips = [["📅 Jadual sekolah", "Saya nak buat jadual harian"]];
+        return `🏫 UNTUK GURU / PPKI
+
+1. Guna jadual visual kelas yang sama setiap hari.
+2. Beri amaran sebelum perubahan (loceng, perhimpunan, rehat).
+3. Sediakan sudut tenang dalam atau berhampiran kelas.
+4. Guna buku penghubung dengan ibu bapa untuk kongsi pencetus dan cara yang berkesan.
+
+Jika murid ada Rancangan Pendidikan Individu (RPI), selaraskan dengannya.
+
+Mahu saya sediakan jadual persekolahan visual?`;
+    }
+
+    return null;
+}
+
+function addFeedback(msgEl, q, a) {
+    const f = document.createElement("div");
+    f.className = "fb";
+    ["👍 Membantu", "👎 Kurang jelas"].forEach((label, i) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onclick = () => {
+            testLog.push({ masa: new Date().toISOString(), soalan: q, jawapan: String(a).slice(0, 60), nilai: i ? "kurang jelas" : "membantu" });
+            try { localStorage.setItem("rutinbotLog", JSON.stringify(testLog)); } catch (e) {}
+            f.textContent = "Terima kasih atas maklum balas! 🙏";
+        };
+        f.appendChild(b);
+    });
+    msgEl.appendChild(f);
+}
+
+function showRules() {
+    let d = document.getElementById("rulesDlg");
+    if (!d) {
+        d = document.createElement("dialog");
+        d.id = "rulesDlg";
+        d.className = "rules";
+        document.body.appendChild(d);
+    }
+    d.innerHTML = "";
+    const h = document.createElement("h3");
+    h.textContent = "ℹ️ Peraturan AI (prompt sistem)";
+    const pre = document.createElement("pre");
+    pre.textContent = SYSTEM_PROMPT;
+    const info = document.createElement("p");
+    info.style.cssText = "font-size:12px;color:#475569;margin-bottom:10px";
+    info.textContent = "Maklum balas ujian: " + testLog.length + " rekod (disimpan dalam pelayar ini sahaja).";
+    const copy = document.createElement("button");
+    copy.textContent = "Salin log ujian";
+    copy.onclick = async () => {
+        try { await navigator.clipboard.writeText(JSON.stringify(testLog, null, 2)); info.textContent = "Log disalin ✓"; }
+        catch (e) { info.textContent = "Tidak dapat menyalin pada peranti ini."; }
+    };
+    const close = document.createElement("button");
+    close.textContent = "Tutup";
+    close.onclick = () => d.close();
+    d.append(h, pre, info, copy, close);
+    d.showModal();
+}
+
+document.getElementById("ibDate").textContent = "📅 " + new Date().toLocaleDateString("ms-MY", {weekday: "long", day: "numeric", month: "long"});
+setChips(null);
+
+</script>
+
+</body>
+</html>
